@@ -42,7 +42,8 @@ class MoneyTest {
 
   @Test
   void somaDeUmaLista() {
-    assertThat(Money.somaDe(List.of(Money.de("1.10"), Money.de("2.20")))).isEqualTo(Money.de("3.30"));
+    assertThat(Money.somaDe(List.of(Money.de("1.10"), Money.de("2.20"))))
+        .isEqualTo(Money.de("3.30"));
     assertThat(Money.somaDe(List.of())).isEqualTo(Money.ZERO);
   }
 
@@ -93,7 +94,8 @@ class MoneyTest {
       int partes = 1 + random.nextInt(7);
 
       assertThat(Money.somaDe(total.dividir(partes))).isEqualTo(total);
-      assertThat(Money.somaDe(total.ratear(percentuaisAleatorios(random, partes)))).isEqualTo(total);
+      assertThat(Money.somaDe(total.ratear(percentuaisAleatorios(random, partes))))
+          .isEqualTo(total);
     }
   }
 

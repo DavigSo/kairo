@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 import java.util.Objects;
 
-/** Percentual não negativo com 2 casas (ex.: 30,00). Pode passar de 100, como em comprometimento. */
+/**
+ * Percentual não negativo com 2 casas (ex.: 30,00). Pode passar de 100, como em comprometimento.
+ */
 public record Percentual(BigDecimal valor) implements Comparable<Percentual> {
 
   public static final Percentual ZERO = new Percentual(BigDecimal.ZERO);
