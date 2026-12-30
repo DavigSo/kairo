@@ -1,7 +1,6 @@
 package br.com.kairo.application;
 
-import br.com.kairo.application.port.FontesDeMovimentosPort;
-import br.com.kairo.application.port.ReservaPort;
+import br.com.kairo.application.cadastro.DadosDoEspaco;
 import br.com.kairo.domain.consultor.CompraSimulada;
 import br.com.kairo.domain.consultor.ConsultorCompra;
 import br.com.kairo.domain.consultor.ResultadoConsulta;
@@ -19,20 +18,17 @@ public class SimularCompra {
    */
   public record Simulacao(ResultadoConsulta resultado, Optional<Integer> adiamentoSemDividas) {}
 
-  private final FontesDeMovimentosPort fontes;
-  private final ReservaPort reserva;
+  private final DadosDoEspaco dados;
   private final ConsultorCompra consultor;
   private final CalculadoraJornada calculadora;
   private final Clock relogio;
 
   public SimularCompra(
-      FontesDeMovimentosPort fontes,
-      ReservaPort reserva,
+      DadosDoEspaco dados,
       ConsultorCompra consultor,
       CalculadoraJornada calculadora,
       Clock relogio) {
-    this.fontes = fontes;
-    this.reserva = reserva;
+    this.dados = dados;
     this.consultor = consultor;
     this.calculadora = calculadora;
     this.relogio = relogio;
@@ -42,15 +38,15 @@ public class SimularCompra {
     return Competencia.de(LocalDate.now(relogio));
   }
 
-  public Simulacao executar(CompraSimulada compra) {
+  public Simulacao executar(String usuarioId, String espacoId, CompraSimulada compra) {
     var resultado =
         consultor.consultar(
             mesAtual(),
             ConsultarJornada.HORIZONTE_EM_MESES,
-            fontes.carregar(),
+            dados.fontes(usuarioId, espacoId),
             ConfiguracaoSaude.padrao(),
             compra);
-    var saldoReserva = reserva.reservaAtual();
+    var saldoReserva = dados.reserva(usuarioId, espacoId);
     var sem =
         calculadora.calcular(
             resultado.semCompra(), saldoReserva, ConsultarJornada.MESES_DE_RESERVA);

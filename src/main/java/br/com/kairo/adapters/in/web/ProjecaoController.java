@@ -1,13 +1,16 @@
 package br.com.kairo.adapters.in.web;
 
 import br.com.kairo.application.ConsultarProjecao;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/projecao")
+@RequestMapping("/api/espacos/{espacoId}/projecao")
 class ProjecaoController {
 
   private final ConsultarProjecao consultarProjecao;
@@ -17,7 +20,10 @@ class ProjecaoController {
   }
 
   @GetMapping
-  ProjecaoResponse projetar(@RequestParam(defaultValue = "13") int meses) {
-    return ProjecaoResponse.de(consultarProjecao.executar(meses));
+  ProjecaoResponse projetar(
+      @AuthenticationPrincipal Jwt jwt,
+      @PathVariable String espacoId,
+      @RequestParam(defaultValue = "13") int meses) {
+    return ProjecaoResponse.de(consultarProjecao.executar(jwt.getSubject(), espacoId, meses));
   }
 }

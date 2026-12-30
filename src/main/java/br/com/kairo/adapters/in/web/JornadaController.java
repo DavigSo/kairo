@@ -3,12 +3,15 @@ package br.com.kairo.adapters.in.web;
 import br.com.kairo.application.ConsultarJornada;
 import br.com.kairo.domain.jornada.Jornada;
 import java.math.BigDecimal;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/jornada")
+@RequestMapping("/api/espacos/{espacoId}/jornada")
 class JornadaController {
 
   /** Datas nulas: ainda não alcançadas dentro do horizonte de 5 anos. */
@@ -26,8 +29,8 @@ class JornadaController {
   }
 
   @GetMapping
-  JornadaResponse jornada() {
-    Jornada j = consultarJornada.executar();
+  JornadaResponse jornada(@AuthenticationPrincipal Jwt jwt, @PathVariable String espacoId) {
+    Jornada j = consultarJornada.executar(jwt.getSubject(), espacoId);
     return new JornadaResponse(
         j.etapa().name(),
         j.dataSemDividas().map(Object::toString).orElse(null),

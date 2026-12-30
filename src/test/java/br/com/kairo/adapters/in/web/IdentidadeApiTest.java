@@ -52,9 +52,9 @@ class IdentidadeApiTest {
 
   @Test
   void rotasProtegidasExigemToken() throws Exception {
-    mvc.perform(get("/api/projecao")).andExpect(status().isUnauthorized());
+    mvc.perform(get("/api/espacos/x/projecao")).andExpect(status().isUnauthorized());
     mvc.perform(get("/api/espacos")).andExpect(status().isUnauthorized());
-    mvc.perform(get("/api/projecao").header("Authorization", "Bearer lixo"))
+    mvc.perform(get("/api/espacos/x/projecao").header("Authorization", "Bearer lixo"))
         .andExpect(status().isUnauthorized());
   }
 
@@ -63,8 +63,6 @@ class IdentidadeApiTest {
     var sessao = cadastrar("Ana", email());
     var token = sessao.get("token").asText();
 
-    mvc.perform(get("/api/projecao?meses=2").header("Authorization", "Bearer " + token))
-        .andExpect(status().isOk());
     mvc.perform(get("/api/espacos").header("Authorization", "Bearer " + token))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(1))

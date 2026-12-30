@@ -18,13 +18,16 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.List;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/simulacoes")
+@RequestMapping("/api/espacos/{espacoId}/simulacoes")
 class SimulacaoController {
 
   record CompraRequest(
@@ -57,7 +60,10 @@ class SimulacaoController {
   }
 
   @PostMapping("/compra")
-  SimulacaoResponse simular(@Valid @RequestBody CompraRequest pedido) {
+  SimulacaoResponse simular(
+      @AuthenticationPrincipal Jwt jwt,
+      @PathVariable String espacoId,
+      @Valid @RequestBody CompraRequest pedido) {
     Competencia mes =
         pedido.primeiraParcelaEm() == null
             ? simularCompra.mesAtual()
@@ -70,7 +76,7 @@ class SimulacaoController {
             pedido.taxaMensal() == null ? Percentual.ZERO : new Percentual(pedido.taxaMensal()),
             mes,
             DiaDoMes.de(1));
-    var simulacao = simularCompra.executar(compra);
+    var simulacao = simularCompra.executar(jwt.getSubject(), espacoId, compra);
     var resultado = simulacao.resultado();
     return new SimulacaoResponse(
         resultado.veredito().name(),
