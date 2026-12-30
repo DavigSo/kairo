@@ -82,6 +82,14 @@ public record Money(BigDecimal valor) implements Comparable<Money> {
     return total;
   }
 
+  public static Money mediaDe(List<Money> valores) {
+    if (valores.isEmpty()) {
+      throw new IllegalArgumentException("média exige ao menos um valor");
+    }
+    BigDecimal quantidade = BigDecimal.valueOf(valores.size());
+    return new Money(somaDe(valores).valor().divide(quantidade, ESCALA, ARREDONDAMENTO));
+  }
+
   /** Divide em partes iguais; os centavos que sobram vão para as primeiras partes. */
   public List<Money> dividir(int partes) {
     if (partes < 1) {
