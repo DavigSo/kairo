@@ -1,10 +1,12 @@
 package br.com.kairo.adapters.out.demo;
 
 import br.com.kairo.application.port.FontesDeMovimentosPort;
+import br.com.kairo.application.port.ReservaPort;
 import br.com.kairo.domain.acordo.AcordoParcelado;
 import br.com.kairo.domain.cartao.Cartao;
 import br.com.kairo.domain.cartao.CompraParcelada;
 import br.com.kairo.domain.despesa.DespesaFixa;
+import br.com.kairo.domain.divida.Divida;
 import br.com.kairo.domain.projecao.FonteDeMovimentos;
 import br.com.kairo.domain.receita.PagamentoPrevisto;
 import br.com.kairo.domain.receita.Receita;
@@ -12,6 +14,7 @@ import br.com.kairo.domain.receita.TipoReceita;
 import br.com.kairo.domain.shared.Competencia;
 import br.com.kairo.domain.shared.DiaDoMes;
 import br.com.kairo.domain.shared.Money;
+import br.com.kairo.domain.shared.Percentual;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -22,12 +25,17 @@ import org.springframework.stereotype.Component;
 /** Dados fictícios, relativos ao mês corrente, para ver a Home viva até existir persistência. */
 @Component
 @Profile("local")
-class FontesDeExemplo implements FontesDeMovimentosPort {
+class FontesDeExemplo implements FontesDeMovimentosPort, ReservaPort {
 
   private final Clock relogio;
 
   FontesDeExemplo(Clock relogio) {
     this.relogio = relogio;
+  }
+
+  @Override
+  public Money reservaAtual() {
+    return Money.de("1800.00");
   }
 
   @Override
@@ -85,6 +93,17 @@ class FontesDeExemplo implements FontesDeMovimentosPort {
             "a2", "Noaldo", Money.de("1100.00"), 8, 0, hoje.proxima(), DiaDoMes.de(12));
     var banco = new AcordoParcelado("a3", "Banco", Money.de("500.00"), 6, 0, hoje, DiaDoMes.de(18));
 
-    return List.of(salario, aluguel, mercado, energia, internet, nubank, rafha, noaldo, banco);
+    var emprestimo =
+        new Divida(
+            "dv1",
+            "Empréstimo pessoal",
+            Money.de("6000.00"),
+            Percentual.de("3.5"),
+            Money.de("700.00"),
+            hoje.proxima(),
+            DiaDoMes.de(7));
+
+    return List.of(
+        salario, aluguel, mercado, energia, internet, nubank, rafha, noaldo, banco, emprestimo);
   }
 }
