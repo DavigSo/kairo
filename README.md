@@ -55,4 +55,4 @@ br.com.kairo
 | 18 | **Reserva** é o valor real informado pelo usuário (`meta_reserva.saldo_atual` + data da atualização). Sobras projetadas nunca são somadas a ele. "Quando chego à reserva" é uma estimativa à parte, rotulada. |
 | 19 | **Planos de divisão** são dados (seed Flyway). Gasto Consciente: 50 custos fixos / 10 investimentos / 10 metas / 30 gasto livre; todos editáveis. |
 
-Pendente de aprovação: limite padrão recomendado para o comprometimento total (ver conversa); não fixado no código.
+| 20 | **Limite do comprometimento total**: padrão 80% (necessidades 50% + desejos 30% do modelo 50/30/20), configurável. Apenas alerta na Home e no simulador; não altera o status do mês (ADR 16). |
