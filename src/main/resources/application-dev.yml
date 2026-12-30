@@ -1,3 +1,9 @@
+spring:
+  datasource:
+    url: ${KAIRO_DB_URL}
+    username: ${KAIRO_DB_USUARIO}
+    password: ${KAIRO_DB_SENHA}
+
 kairo:
   cors:
     allowed-origins: ${KAIRO_CORS_ALLOWED_ORIGINS}
