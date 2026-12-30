@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: kairo-api
+  profiles:
+    default: local
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+kairo:
+  cors:
+    allowed-origins: ${KAIRO_CORS_ALLOWED_ORIGINS:}

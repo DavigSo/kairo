@@ -1,0 +1,3 @@
+kairo:
+  cors:
+    allowed-origins: ${KAIRO_CORS_ALLOWED_ORIGINS:http://localhost:5173}
