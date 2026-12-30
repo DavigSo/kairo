@@ -19,11 +19,7 @@ import java.util.Objects;
  * fechamento; senão, no mês seguinte.
  */
 public record Cartao(
-    String id,
-    String nome,
-    DiaDoMes fechamento,
-    DiaDoMes vencimento,
-    List<CompraParcelada> compras)
+    String id, String nome, DiaDoMes fechamento, DiaDoMes vencimento, List<CompraParcelada> compras)
     implements FonteDeMovimentos {
 
   private static final AjustadorDeDia AJUSTADOR = new AjustadorUltimoDiaDoMes();

@@ -16,7 +16,8 @@ class CartaoTest {
   private final Cartao nubank = new Cartao("c1", "Nubank", DiaDoMes.de(25), DiaDoMes.de(2), null);
 
   private static CompraParcelada compra(String id, String valor, int parcelas, String data) {
-    return new CompraParcelada(id, "Compra " + id, Money.de(valor), parcelas, LocalDate.parse(data));
+    return new CompraParcelada(
+        id, "Compra " + id, Money.de(valor), parcelas, LocalDate.parse(data));
   }
 
   @Test
@@ -76,7 +77,7 @@ class CartaoTest {
   }
 
   @Test
-  void centavosSobrantesNaoSeComPerdem() {
+  void centavosSobrantesNaoSeperdem() {
     var cartao = nubank.comCompra(compra("x", "100.00", 3, "2027-01-10"));
     var soma =
         Money.somaDe(

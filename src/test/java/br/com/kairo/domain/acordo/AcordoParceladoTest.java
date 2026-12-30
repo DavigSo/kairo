@@ -52,10 +52,7 @@ class AcordoParceladoTest {
     assertThatThrownBy(() -> acordo(0, 0, c)).isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> acordo(5, 6, c)).isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> acordo(5, -1, c)).isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(
-            () ->
-                new AcordoParcelado(
-                    "a", "X", Money.ZERO, 5, 0, c, DiaDoMes.de(1)))
+    assertThatThrownBy(() -> new AcordoParcelado("a", "X", Money.ZERO, 5, 0, c, DiaDoMes.de(1)))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }
