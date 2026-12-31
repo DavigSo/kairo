@@ -1,6 +1,8 @@
 package br.com.kairo.application.cadastro;
 
+import br.com.kairo.application.cadastro.ItemCadastro.DividaCad;
 import br.com.kairo.application.identidade.AcessoAoEspaco;
+import br.com.kairo.application.identidade.NaoEncontradoException;
 import br.com.kairo.application.port.CadastroRepositorio;
 import br.com.kairo.domain.jornada.MarcoDeReserva;
 import br.com.kairo.domain.projecao.FonteDeMovimentos;
@@ -23,6 +25,23 @@ public class DadosDoEspaco {
     return cadastro.listar(espacoId).stream()
         .flatMap(item -> Montador.montar(item).stream())
         .toList();
+  }
+
+  public List<FonteDeMovimentos> fontesSem(String usuarioId, String espacoId, String itemId) {
+    acesso.exigir(usuarioId, espacoId);
+    return cadastro.listar(espacoId).stream()
+        .filter(item -> !item.id().equals(itemId))
+        .flatMap(item -> Montador.montar(item).stream())
+        .toList();
+  }
+
+  public DividaCad divida(String usuarioId, String espacoId, String dividaId) {
+    acesso.exigir(usuarioId, espacoId);
+    return cadastro
+        .porId(espacoId, dividaId)
+        .filter(DividaCad.class::isInstance)
+        .map(DividaCad.class::cast)
+        .orElseThrow(() -> new NaoEncontradoException("Dívida não encontrada"));
   }
 
   public Money reserva(String usuarioId, String espacoId) {

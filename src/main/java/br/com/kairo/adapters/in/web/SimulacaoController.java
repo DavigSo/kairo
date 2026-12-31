@@ -1,6 +1,7 @@
 package br.com.kairo.adapters.in.web;
 
 import br.com.kairo.application.SimularCompra;
+import br.com.kairo.application.SimularRenegociacao;
 import br.com.kairo.domain.consultor.CompraSimulada;
 import br.com.kairo.domain.consultor.ImpactoNoMes;
 import br.com.kairo.domain.shared.Competencia;
@@ -54,9 +55,52 @@ class SimulacaoController {
       List<ImpactoResponse> impactos) {}
 
   private final SimularCompra simularCompra;
+  private final SimularRenegociacao simularRenegociacao;
 
-  SimulacaoController(SimularCompra simularCompra) {
+  SimulacaoController(SimularCompra simularCompra, SimularRenegociacao simularRenegociacao) {
     this.simularCompra = simularCompra;
+    this.simularRenegociacao = simularRenegociacao;
+  }
+
+  record RenegociacaoRequest(
+      @NotBlank String dividaId,
+      @DecimalMin("0") @DecimalMax("100") BigDecimal desconto,
+      @DecimalMin("0") @DecimalMax("100000000") BigDecimal entrada,
+      @Min(1) @Max(120) int parcelas,
+      @DecimalMin("0") @DecimalMax("100") BigDecimal taxaMensal,
+      @Pattern(regexp = "\\d{4}-\\d{2}") String mes) {}
+
+  /** {@code economia} positiva: a proposta custa menos que o saldo atual. */
+  record RenegociacaoResponse(
+      BigDecimal saldoAtual,
+      BigDecimal totalProposta,
+      BigDecimal economia,
+      BigDecimal valorParcela,
+      Integer mudancaSemDividas,
+      List<ImpactoResponse> impactos) {}
+
+  @PostMapping("/renegociacao")
+  RenegociacaoResponse renegociar(
+      @AuthenticationPrincipal Jwt jwt,
+      @PathVariable String espacoId,
+      @Valid @RequestBody RenegociacaoRequest pedido) {
+    var proposta =
+        new SimularRenegociacao.Proposta(
+            pedido.desconto(),
+            pedido.entrada(),
+            pedido.parcelas(),
+            pedido.taxaMensal(),
+            pedido.mes() == null ? null : Competencia.de(pedido.mes()));
+    var simulacao =
+        simularRenegociacao.executar(jwt.getSubject(), espacoId, pedido.dividaId(), proposta);
+    var r = simulacao.resultado();
+    return new RenegociacaoResponse(
+        r.saldoAtual().valor(),
+        r.totalProposta().valor(),
+        r.economia().valor(),
+        r.valorParcela().valor(),
+        simulacao.mudancaSemDividas().orElse(null),
+        r.impactos().stream().map(SimulacaoController::de).toList());
   }
 
   @PostMapping("/compra")

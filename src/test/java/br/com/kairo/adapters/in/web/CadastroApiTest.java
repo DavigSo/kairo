@@ -178,6 +178,26 @@ class CadastroApiTest {
   }
 
   @Test
+  void simulaRenegociacaoDeUmaDividaDoEspaco() throws Exception {
+    enviar(post(base() + "/receitas"), salario(), 201);
+    var divida =
+        enviar(post(base() + "/dividas"), "{\"nome\":\"Sicredi\",\"saldo\":1000}", 201)
+            .get("id")
+            .asText();
+    var url = "/api/espacos/" + espaco + "/simulacoes/renegociacao";
+
+    var corpo =
+        "{\"dividaId\":\"%s\",\"desconto\":20,\"entrada\":200,\"parcelas\":3,\"taxaMensal\":0}";
+    mvc.perform(autenticado(post(url)).content(corpo.formatted(divida)))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.economia").value(200.0))
+        .andExpect(jsonPath("$.valorParcela").value(200.0))
+        .andExpect(jsonPath("$.impactos.length()").value(4));
+    enviar(post(url), corpo.formatted("inexistente"), 404);
+    enviar(post(url), corpo.formatted(divida).replace("\"entrada\":200", "\"entrada\":900"), 400);
+  }
+
+  @Test
   void quemNaoParticipaDoEspacoNaoEnxergaNada() throws Exception {
     var outro =
         json.readTree(
