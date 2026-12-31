@@ -89,6 +89,12 @@ class CadastroJpaAdapter implements CadastroRepositorio {
   }
 
   @Override
+  public void importar(String espacoId, List<ItemCadastro> novos, Money reserva) {
+    novos.forEach(item -> salvar(espacoId, item));
+    definirReserva(espacoId, reserva);
+  }
+
+  @Override
   @Transactional(readOnly = true)
   public List<MarcoDeReserva> marcos(String espacoId) {
     return marcos

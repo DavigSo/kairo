@@ -54,6 +54,19 @@ public class GerenciarCadastro {
     }
   }
 
+  /** Valida todos os itens antes de gravar; qualquer erro não grava nada. */
+  public void importar(
+      String usuarioId, String espacoId, List<ItemCadastro> itens, BigDecimal reserva) {
+    acesso.exigir(usuarioId, espacoId);
+    var novos = itens.stream().map(i -> i.comId(UUID.randomUUID().toString())).toList();
+    novos.forEach(Montador::montar);
+    var valor = reserva == null ? Money.ZERO : Money.de(reserva);
+    if (valor.ehNegativo()) {
+      throw new IllegalArgumentException("a reserva não pode ser negativa");
+    }
+    cadastro.importar(espacoId, novos, valor);
+  }
+
   public Money reserva(String usuarioId, String espacoId) {
     acesso.exigir(usuarioId, espacoId);
     return cadastro.reserva(espacoId);

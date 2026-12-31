@@ -21,7 +21,6 @@ import br.com.kairo.domain.shared.Percentual;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 
 /** Converte itens cadastrados em fontes de movimentos; as regras do domínio validam os dados. */
@@ -51,16 +50,16 @@ public final class Montador {
             .toList();
     return Receita.mensal(
         r.id(),
-        TipoReceita.valueOf(Objects.requireNonNull(r.tipoReceita(), "tipo é obrigatório")),
+        TipoReceita.valueOf(exigir(r.tipoReceita(), "tipo")),
         r.nome(),
-        Competencia.de(r.desde()),
-        r.ate() == null ? null : Competencia.de(r.ate()),
+        competencia(r.desde(), "desde"),
+        r.ate() == null ? null : competencia(r.ate(), "ate"),
         pagamentos);
   }
 
   private static DespesaFixa despesa(DespesaCad d) {
     var dia = DiaDoMes.de(d.dia());
-    var desde = Competencia.de(d.desde());
+    var desde = competencia(d.desde(), "desde");
     return d.variavel()
         ? DespesaFixa.variavel(d.id(), d.nome(), dia, dinheiro(d.valor()), desde, Map.of())
         : DespesaFixa.fixa(d.id(), d.nome(), dia, dinheiro(d.valor()), desde);
@@ -80,7 +79,7 @@ public final class Montador {
                   compra.descricao(),
                   dinheiro(compra.total()),
                   compra.parcelas(),
-                  Objects.requireNonNull(compra.data(), "data da compra é obrigatória")));
+                  exigir(compra.data(), "data da compra")));
     }
     return cartao;
   }
@@ -92,7 +91,7 @@ public final class Montador {
         dinheiro(a.valorParcela()),
         a.totalParcelas(),
         a.parcelasPagas(),
-        Competencia.de(a.proximaParcelaEm()),
+        competencia(a.proximaParcelaEm(), "proximaParcelaEm"),
         DiaDoMes.de(a.dia()));
   }
 
@@ -110,13 +109,23 @@ public final class Montador {
             dinheiro(d.saldo()),
             d.taxaMensal() == null ? Percentual.ZERO : new Percentual(d.taxaMensal()),
             dinheiro(d.parcela()),
-            Competencia.de(
-                Objects.requireNonNull(d.proximaParcelaEm(), "próxima parcela é obrigatória")),
-            DiaDoMes.de(Objects.requireNonNull(d.vencimento(), "vencimento é obrigatório"))));
+            competencia(d.proximaParcelaEm(), "proximaParcelaEm"),
+            DiaDoMes.de(exigir(d.vencimento(), "vencimento"))));
   }
 
   private static Money dinheiro(BigDecimal valor) {
-    return Money.de(Objects.requireNonNull(valor, "valor é obrigatório"));
+    return Money.de(exigir(valor, "valor"));
+  }
+
+  private static Competencia competencia(String texto, String campo) {
+    return Competencia.de(exigir(texto, campo));
+  }
+
+  private static <T> T exigir(T valor, String campo) {
+    if (valor == null) {
+      throw new IllegalArgumentException(campo + " é obrigatório");
+    }
+    return valor;
   }
 
   private static void exigirTexto(String texto, String campo) {

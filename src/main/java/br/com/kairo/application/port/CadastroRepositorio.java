@@ -21,6 +21,9 @@ public interface CadastroRepositorio {
 
   void definirReserva(String espacoId, Money valor);
 
+  /** Grava todos os itens e a reserva numa única transação: ou entra tudo, ou nada. */
+  void importar(String espacoId, List<ItemCadastro> itens, Money reserva);
+
   /** Vazio quando o espaço não configurou marcos. */
   List<MarcoDeReserva> marcos(String espacoId);
 

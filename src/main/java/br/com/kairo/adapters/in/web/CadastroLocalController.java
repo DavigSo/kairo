@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
@@ -55,14 +57,13 @@ class CadastroLocalController {
       throw new IllegalArgumentException("arquivo local de dados não encontrado");
     }
     JsonNode raiz = json.readTree(Files.readString(ARQUIVO));
+    List<ItemCadastro> itens = new ArrayList<>();
     for (var tipo : TIPOS.entrySet()) {
       for (JsonNode no : raiz.path(tipo.getKey())) {
-        gerenciar.criar(jwt.getSubject(), espacoId, json.treeToValue(no, tipo.getValue()));
+        itens.add(json.treeToValue(no, tipo.getValue()));
       }
     }
-    if (raiz.has("reserva")) {
-      gerenciar.definirReserva(
-          jwt.getSubject(), espacoId, new BigDecimal(raiz.get("reserva").asText()));
-    }
+    var reserva = raiz.has("reserva") ? new BigDecimal(raiz.get("reserva").asText()) : null;
+    gerenciar.importar(jwt.getSubject(), espacoId, itens, reserva);
   }
 }

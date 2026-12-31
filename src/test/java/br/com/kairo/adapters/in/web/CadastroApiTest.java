@@ -113,6 +113,9 @@ class CadastroApiTest {
         "{\"nome\":\"Luz\",\"dia\":40,\"valor\":5,\"desde\":\"2027-01\"}",
         400);
     enviar(post(base() + "/coisas"), "{}", 400);
+    enviar(post(base() + "/despesas"), "{\"nome\":\"Luz\",\"dia\":10,\"valor\":5}", 400);
+    enviar(post(base() + "/despesas"), "{\"nome\":\"Luz\",\"dia\":10,\"desde\":\"2027-01\"}", 400);
+    enviar(post(base() + "/acordos"), "{\"nome\":\"Rafha\",\"dia\":10}", 400);
   }
 
   @Test
@@ -142,7 +145,8 @@ class CadastroApiTest {
     mvc.perform(autenticado(get("/api/espacos/" + espaco + "/projecao?meses=3")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.meses.length()").value(3))
-        .andExpect(jsonPath("$.meses[0].receitas").value(5000.0));
+        .andExpect(jsonPath("$.meses[0].receitas").value(5000.0))
+        .andExpect(jsonPath("$.meses[0].saidasDoMes[0].pago").isBoolean());
     mvc.perform(autenticado(get("/api/espacos/" + espaco + "/jornada")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.reservaAtual").value(250.5));
