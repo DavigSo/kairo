@@ -59,6 +59,16 @@ class IdentidadeApiTest {
   }
 
   @Test
+  void contratoOpenApiEPublico() throws Exception {
+    mvc.perform(get("/v3/api-docs"))
+        .andExpect(status().isOk())
+        .andExpect(
+            org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath(
+                    "$.paths['/api/espacos/{espacoId}/projecao']")
+                .exists());
+  }
+
+  @Test
   void cadastraEUsaOTokenEmRotaProtegida() throws Exception {
     var sessao = cadastrar("Ana", email());
     var token = sessao.get("token").asText();

@@ -36,6 +36,8 @@ public class SegurancaConfig {
             a ->
                 a.requestMatchers(HttpMethod.POST, "/api/auth/cadastro", "/api/auth/login")
                     .permitAll()
+                    .requestMatchers(HttpMethod.GET, "/v3/api-docs")
+                    .permitAll()
                     .requestMatchers("/actuator/health/**", "/actuator/info")
                     .permitAll()
                     .anyRequest()
