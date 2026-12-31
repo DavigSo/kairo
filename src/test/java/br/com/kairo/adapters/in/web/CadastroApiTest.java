@@ -134,7 +134,7 @@ class CadastroApiTest {
     enviar(
         post(base() + "/cartoes"),
         ("{\"nome\":\"Nubank\",\"fechamento\":6,\"vencimento\":13,\"compras\":"
-                + "[{\"id\":\"c1\",\"descricao\":\"TV\",\"total\":1200,\"parcelas\":4,\"data\":\"%s\"}]}")
+                + "[{\"descricao\":\"TV\",\"total\":1200,\"parcelas\":4,\"data\":\"%s\"}]}")
             .formatted(LocalDate.now()),
         201);
     enviar(put(base() + "/reserva"), "{\"valor\":250.50}", 204);

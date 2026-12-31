@@ -70,11 +70,13 @@ public final class Montador {
     var cartao =
         new Cartao(
             c.id(), c.nome(), DiaDoMes.de(c.fechamento()), DiaDoMes.de(c.vencimento()), List.of());
-    for (var compra : c.compras() == null ? List.<ItemCadastro.Compra>of() : c.compras()) {
+    var compras = c.compras() == null ? List.<ItemCadastro.Compra>of() : c.compras();
+    for (int i = 0; i < compras.size(); i++) {
+      var compra = compras.get(i);
       cartao =
           cartao.comCompra(
               new CompraParcelada(
-                  compra.id(),
+                  compra.id() == null ? c.id() + "-" + i : compra.id(),
                   compra.descricao(),
                   dinheiro(compra.total()),
                   compra.parcelas(),
