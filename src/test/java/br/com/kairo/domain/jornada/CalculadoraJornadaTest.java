@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test;
 class CalculadoraJornadaTest {
 
   private static final Competencia JAN = Competencia.de(2027, 1);
+  private static final List<MarcoDeReserva> TRES_SALARIOS =
+      List.of(new MarcoDeReserva(Competencia.de(2027, 12), 3));
   private final CalculadoraJornada calculadora = new CalculadoraJornada();
 
   private static Projecao projetar(String despesa, AcordoParcelado... acordos) {
@@ -48,33 +50,33 @@ class CalculadoraJornadaTest {
 
   @Test
   void mesNegativoMantemNaEtapaDeSairDoVermelho() {
-    var j = calculadora.calcular(projetar("6000.00"), Money.ZERO, 3);
+    var j = calculadora.calcular(projetar("6000.00"), Money.ZERO, TRES_SALARIOS);
 
     assertThat(j.etapa()).isEqualTo(EtapaJornada.SAIR_DO_VERMELHO);
   }
 
   @Test
   void comParcelasEmAbertoEstaQuitandoDividas() {
-    var j = calculadora.calcular(projetar("2000.00", acordo(3)), Money.ZERO, 3);
+    var j = calculadora.calcular(projetar("2000.00", acordo(3)), Money.ZERO, TRES_SALARIOS);
 
     assertThat(j.etapa()).isEqualTo(EtapaJornada.QUITAR_DIVIDAS);
     assertThat(j.dataSemDividas()).contains(Competencia.de(2027, 4));
-    assertThat(j.reservaMeta()).isEqualTo(Money.de("6000.00"));
-    assertThat(j.reservaEstimativa()).contains(Competencia.de(2027, 5));
+    assertThat(j.reservaMeta()).isEqualTo(Money.de("15000.00"));
+    assertThat(j.reservaEstimativa()).contains(Competencia.de(2027, 8));
   }
 
   @Test
   void semDividasESemReservaEstaFormandoReserva() {
-    var j = calculadora.calcular(projetar("2000.00"), Money.ZERO, 3);
+    var j = calculadora.calcular(projetar("2000.00"), Money.ZERO, TRES_SALARIOS);
 
     assertThat(j.etapa()).isEqualTo(EtapaJornada.FORMAR_RESERVA);
     assertThat(j.dataSemDividas()).contains(JAN);
-    assertThat(j.reservaEstimativa()).contains(Competencia.de(2027, 2));
+    assertThat(j.reservaEstimativa()).contains(Competencia.de(2027, 5));
   }
 
   @Test
   void reservaNaMetaLiberaInvestir() {
-    var j = calculadora.calcular(projetar("2000.00"), Money.de("6000.00"), 3);
+    var j = calculadora.calcular(projetar("2000.00"), Money.de("15000.00"), TRES_SALARIOS);
 
     assertThat(j.etapa()).isEqualTo(EtapaJornada.INVESTIR);
     assertThat(j.reservaEstimativa()).contains(JAN);
@@ -82,7 +84,7 @@ class CalculadoraJornadaTest {
 
   @Test
   void dividaAlemDoHorizonteNaoTemDataNemEstimativa() {
-    var j = calculadora.calcular(projetar("2000.00", acordo(20)), Money.ZERO, 3);
+    var j = calculadora.calcular(projetar("2000.00", acordo(20)), Money.ZERO, TRES_SALARIOS);
 
     assertThat(j.dataSemDividas()).isEmpty();
     assertThat(j.reservaEstimativa()).isEmpty();
@@ -90,8 +92,30 @@ class CalculadoraJornadaTest {
   }
 
   @Test
-  void rejeitaReservaSemMeses() {
-    assertThatThrownBy(() -> calculadora.calcular(projetar("2000.00"), Money.ZERO, 0))
+  void marcosEscalonadosSaoPerseguidosUmDeCadaVez() {
+    var marcos =
+        List.of(
+            new MarcoDeReserva(Competencia.de(2027, 12), 3),
+            new MarcoDeReserva(Competencia.de(2027, 6), 1));
+
+    var j = calculadora.calcular(projetar("2000.00"), Money.de("6000.00"), marcos);
+
+    assertThat(j.metas()).extracting(m -> m.marco().salarios()).containsExactly(1, 3);
+    assertThat(j.metas()).extracting(MetaDeReserva::atingido).containsExactly(true, false);
+    assertThat(j.reservaMeta()).isEqualTo(Money.de("15000.00"));
+    assertThat(j.etapa()).isEqualTo(EtapaJornada.FORMAR_RESERVA);
+    assertThat(j.reservaEstimativa()).contains(Competencia.de(2027, 3));
+  }
+
+  @Test
+  void rejeitaReservaSemMarcos() {
+    assertThatThrownBy(() -> calculadora.calcular(projetar("2000.00"), Money.ZERO, List.of()))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void marcoExigeAoMenosUmSalario() {
+    assertThatThrownBy(() -> new MarcoDeReserva(JAN, 0))
         .isInstanceOf(IllegalArgumentException.class);
   }
 }

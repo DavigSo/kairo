@@ -7,12 +7,16 @@ import br.com.kairo.application.cadastro.ItemCadastro.DespesaCad;
 import br.com.kairo.application.cadastro.ItemCadastro.DividaCad;
 import br.com.kairo.application.cadastro.ItemCadastro.ReceitaCad;
 import br.com.kairo.application.port.CadastroRepositorio;
+import br.com.kairo.domain.jornada.MarcoDeReserva;
+import br.com.kairo.domain.shared.Competencia;
 import br.com.kairo.domain.shared.Money;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,12 +34,17 @@ class CadastroJpaAdapter implements CadastroRepositorio {
 
   private final CadastroItemJpaRepository itens;
   private final ReservaJpaRepository reservas;
+  private final MarcosJpaRepository marcos;
   private final ObjectMapper json;
 
   CadastroJpaAdapter(
-      CadastroItemJpaRepository itens, ReservaJpaRepository reservas, ObjectMapper json) {
+      CadastroItemJpaRepository itens,
+      ReservaJpaRepository reservas,
+      MarcosJpaRepository marcos,
+      ObjectMapper json) {
     this.itens = itens;
     this.reservas = reservas;
+    this.marcos = marcos;
     this.json = json;
   }
 
@@ -77,6 +86,31 @@ class CadastroJpaAdapter implements CadastroRepositorio {
   @Override
   public void definirReserva(String espacoId, Money valor) {
     reservas.save(new ReservaJpa(espacoId, valor.valor()));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<MarcoDeReserva> marcos(String espacoId) {
+    return marcos
+        .findById(espacoId)
+        .map(m -> Arrays.stream(m.marcos.split(",")).map(CadastroJpaAdapter::lerMarco).toList())
+        .orElse(List.of());
+  }
+
+  @Override
+  public void definirMarcos(String espacoId, List<MarcoDeReserva> novos) {
+    if (novos.isEmpty()) {
+      marcos.deleteById(espacoId);
+      return;
+    }
+    var texto =
+        novos.stream().map(m -> m.ate() + ":" + m.salarios()).collect(Collectors.joining(","));
+    marcos.save(new MarcosJpa(espacoId, texto));
+  }
+
+  private static MarcoDeReserva lerMarco(String texto) {
+    var partes = texto.split(":");
+    return new MarcoDeReserva(Competencia.de(partes[0]), Integer.parseInt(partes[1]));
   }
 
   private ItemCadastro ler(CadastroItemJpa linha) {

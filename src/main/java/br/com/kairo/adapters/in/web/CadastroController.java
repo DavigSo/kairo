@@ -7,6 +7,8 @@ import br.com.kairo.application.cadastro.ItemCadastro.CartaoCad;
 import br.com.kairo.application.cadastro.ItemCadastro.DespesaCad;
 import br.com.kairo.application.cadastro.ItemCadastro.DividaCad;
 import br.com.kairo.application.cadastro.ItemCadastro.ReceitaCad;
+import br.com.kairo.domain.jornada.MarcoDeReserva;
+import br.com.kairo.domain.shared.Competencia;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.util.List;
@@ -45,6 +47,10 @@ class CadastroController {
       BigDecimal reserva) {}
 
   record ReservaRequest(BigDecimal valor) {}
+
+  record MarcoDto(String ate, int salarios) {}
+
+  record MarcosRequest(List<MarcoDto> marcos) {}
 
   private final GerenciarCadastro gerenciar;
   private final ObjectMapper json;
@@ -104,6 +110,28 @@ class CadastroController {
       @PathVariable String espacoId,
       @RequestBody ReservaRequest pedido) {
     gerenciar.definirReserva(jwt.getSubject(), espacoId, pedido.valor());
+  }
+
+  @GetMapping("/reserva/marcos")
+  MarcosRequest marcos(@AuthenticationPrincipal Jwt jwt, @PathVariable String espacoId) {
+    return new MarcosRequest(
+        gerenciar.marcos(jwt.getSubject(), espacoId).stream()
+            .map(m -> new MarcoDto(m.ate().toString(), m.salarios()))
+            .toList());
+  }
+
+  @PutMapping("/reserva/marcos")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  void definirMarcos(
+      @AuthenticationPrincipal Jwt jwt,
+      @PathVariable String espacoId,
+      @RequestBody MarcosRequest pedido) {
+    gerenciar.definirMarcos(
+        jwt.getSubject(),
+        espacoId,
+        pedido.marcos().stream()
+            .map(m -> new MarcoDeReserva(Competencia.de(m.ate()), m.salarios()))
+            .toList());
   }
 
   private ItemCadastro item(String tipo, Map<String, Object> corpo) {

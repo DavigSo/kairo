@@ -47,12 +47,9 @@ public class SimularCompra {
             ConfiguracaoSaude.padrao(),
             compra);
     var saldoReserva = dados.reserva(usuarioId, espacoId);
-    var sem =
-        calculadora.calcular(
-            resultado.semCompra(), saldoReserva, ConsultarJornada.MESES_DE_RESERVA);
-    var com =
-        calculadora.calcular(
-            resultado.comCompra(), saldoReserva, ConsultarJornada.MESES_DE_RESERVA);
+    var marcos = ConsultarJornada.marcosPadrao(mesAtual());
+    var sem = calculadora.calcular(resultado.semCompra(), saldoReserva, marcos);
+    var com = calculadora.calcular(resultado.comCompra(), saldoReserva, marcos);
     Optional<Integer> adiamento =
         sem.dataSemDividas()
             .flatMap(antes -> com.dataSemDividas().map(depois -> antes.mesesAte(depois)));

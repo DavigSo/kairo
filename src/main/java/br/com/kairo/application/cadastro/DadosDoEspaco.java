@@ -2,6 +2,7 @@ package br.com.kairo.application.cadastro;
 
 import br.com.kairo.application.identidade.AcessoAoEspaco;
 import br.com.kairo.application.port.CadastroRepositorio;
+import br.com.kairo.domain.jornada.MarcoDeReserva;
 import br.com.kairo.domain.projecao.FonteDeMovimentos;
 import br.com.kairo.domain.shared.Money;
 import java.util.List;
@@ -27,5 +28,10 @@ public class DadosDoEspaco {
   public Money reserva(String usuarioId, String espacoId) {
     acesso.exigir(usuarioId, espacoId);
     return cadastro.reserva(espacoId);
+  }
+
+  public List<MarcoDeReserva> marcos(String usuarioId, String espacoId) {
+    acesso.exigir(usuarioId, espacoId);
+    return cadastro.marcos(espacoId);
   }
 }

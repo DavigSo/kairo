@@ -3,8 +3,10 @@ package br.com.kairo.application.cadastro;
 import br.com.kairo.application.identidade.AcessoAoEspaco;
 import br.com.kairo.application.identidade.NaoEncontradoException;
 import br.com.kairo.application.port.CadastroRepositorio;
+import br.com.kairo.domain.jornada.MarcoDeReserva;
 import br.com.kairo.domain.shared.Money;
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -64,5 +66,20 @@ public class GerenciarCadastro {
       throw new IllegalArgumentException("a reserva não pode ser negativa");
     }
     cadastro.definirReserva(espacoId, dinheiro);
+  }
+
+  public List<MarcoDeReserva> marcos(String usuarioId, String espacoId) {
+    acesso.exigir(usuarioId, espacoId);
+    return cadastro.marcos(espacoId);
+  }
+
+  public void definirMarcos(String usuarioId, String espacoId, List<MarcoDeReserva> marcos) {
+    acesso.exigir(usuarioId, espacoId);
+    var prazos = marcos.stream().map(MarcoDeReserva::ate).distinct().count();
+    if (prazos != marcos.size()) {
+      throw new IllegalArgumentException("cada marco deve ter um prazo diferente");
+    }
+    cadastro.definirMarcos(
+        espacoId, marcos.stream().sorted(Comparator.comparing(MarcoDeReserva::ate)).toList());
   }
 }

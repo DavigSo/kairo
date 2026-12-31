@@ -1,6 +1,7 @@
 package br.com.kairo.application.port;
 
 import br.com.kairo.application.cadastro.ItemCadastro;
+import br.com.kairo.domain.jornada.MarcoDeReserva;
 import br.com.kairo.domain.shared.Money;
 import java.util.List;
 import java.util.Optional;
@@ -19,4 +20,9 @@ public interface CadastroRepositorio {
   Money reserva(String espacoId);
 
   void definirReserva(String espacoId, Money valor);
+
+  /** Vazio quando o espaço não configurou marcos. */
+  List<MarcoDeReserva> marcos(String espacoId);
+
+  void definirMarcos(String espacoId, List<MarcoDeReserva> marcos);
 }

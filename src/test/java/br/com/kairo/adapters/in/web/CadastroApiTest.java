@@ -153,6 +153,31 @@ class CadastroApiTest {
   }
 
   @Test
+  void marcosDeReservaSaoSalvosOrdenadosEAparecemNaJornada() throws Exception {
+    mvc.perform(autenticado(get(base() + "/reserva/marcos")))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.marcos.length()").value(0));
+    enviar(
+        put(base() + "/reserva/marcos"),
+        "{\"marcos\":[{\"ate\":\"2099-12\",\"salarios\":3},{\"ate\":\"2099-06\",\"salarios\":1}]}",
+        204);
+
+    mvc.perform(autenticado(get(base() + "/reserva/marcos")))
+        .andExpect(jsonPath("$.marcos[0].ate").value("2099-06"))
+        .andExpect(jsonPath("$.marcos[1].salarios").value(3));
+    mvc.perform(autenticado(get("/api/espacos/" + espaco + "/jornada")))
+        .andExpect(jsonPath("$.metas.length()").value(2));
+    enviar(
+        put(base() + "/reserva/marcos"),
+        "{\"marcos\":[{\"ate\":\"2099-06\",\"salarios\":1},{\"ate\":\"2099-06\",\"salarios\":2}]}",
+        400);
+    enviar(
+        put(base() + "/reserva/marcos"),
+        "{\"marcos\":[{\"ate\":\"2099-06\",\"salarios\":0}]}",
+        400);
+  }
+
+  @Test
   void quemNaoParticipaDoEspacoNaoEnxergaNada() throws Exception {
     var outro =
         json.readTree(
